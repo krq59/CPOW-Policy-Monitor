@@ -199,7 +199,7 @@ def analyze_with_gemini(gemini_key: str, bills: list[dict], page_updates: list[d
         "state_and_county_page_updates": page_updates,
     }
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=[
             CPOW_SYSTEM_PROMPT,
             "Analyze the following updates:\n" + json.dumps(prompt_payload, indent=2),

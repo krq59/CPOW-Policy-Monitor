@@ -198,14 +198,12 @@ def analyze_with_gemini(gemini_key: str, bills: list[dict], page_updates: list[d
         "new_or_updated_co_bills": bills,
         "state_and_county_page_updates": page_updates,
     }
-    response = client.models.generate_content(
+    interaction = client.interactions.create(
         model="gemini-3.5-flash-lite",
-        contents=[
-            CPOW_SYSTEM_PROMPT,
-            "Analyze the following updates:\n" + json.dumps(prompt_payload, indent=2),
-        ],
+        system_instruction=CPOW_SYSTEM_PROMPT,
+        input="Analyze the following updates:\n" + json.dumps(prompt_payload, indent=2),
     )
-    return response.text or "No analysis returned."
+    return interaction.output_text or "No analysis returned."
 
 
 def send_email(sender: str, app_password: str, recipients_raw: str, subject: str, body: str) -> None:

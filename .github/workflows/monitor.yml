@@ -1,0 +1,43 @@
+name: CPOW Legislative & County Policy Monitor
+
+on:
+  schedule:
+    - cron: "0 14 * * *" # Daily at 14:00 UTC (7:00 AM MST)
+  workflow_dispatch: {}    # Lets you trigger a run manually anytime
+
+permissions:
+  contents: write
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run CPOW monitor
+        env:
+          LEGISCAN_API_KEY: ${{ secrets.LEGISCAN_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_SENDER: ${{ secrets.GMAIL_SENDER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ALERT_RECIPIENTS: ${{ secrets.ALERT_RECIPIENTS }}
+        run: python monitor.py
+
+      - name: Save updated state
+        run: |
+          git config user.name "cpow-monitor-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state/
+          if ! git diff --staged --quiet; then
+            git commit -m "Update tracked legislative and county policy state"
+            git push
+          fi
